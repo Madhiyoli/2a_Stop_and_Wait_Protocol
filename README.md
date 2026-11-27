@@ -1,4 +1,7 @@
 # 2a_Stop_and_Wait_Protocol
+## Developed By: Madhiyoli.C
+## Reg No: 212225230157
+
 ## AIM 
 To write a python program to perform stop and wait protocol
 ## ALGORITHM
@@ -9,59 +12,65 @@ To write a python program to perform stop and wait protocol
 5. If your frames reach the server it will send ACK signal to client
 6. Stop the Program
 ## PROGRAM
-server.py
-~~~
+
+### Server.py
+```py
 import socket
 
-server = socket.socket()
-server.bind(('localhost', 8000))
-server.listen(1)
-print("Server is listening...")
-conn, addr = server.accept()
-print(f"Connected with {addr}")
+s = socket.socket()
+s.bind(('localhost', 8000))
+s.listen(5)
+
+print("Server waiting for client...")
+c, addr = s.accept()
 
 while True:
-    data = conn.recv(1024).decode()
+    i = input("Enter a data: ")
 
-    if data:
-        print(f"Received: {data}")
-        conn.send("ACK".encode())
-
-        if data.lower() == 'exit':  
-            print("Connection closed by client")
-            conn.close()
-            break
-~~~
-client.py
-~~~
-
-import socket
-import time
-
-client = socket.socket()
-client.connect(('localhost', 8000))
-client.settimeout(5)  
-
-while True:
-    msg = input("Enter a message (or type 'exit' to quit): ")
-
-    client.send(msg.encode())  
-
-    if msg.lower() == 'exit':  
-        print("Connection closed by client")
-        client.close()
+    if i.lower() == "exit":
         break
 
-    try:
-        ack = client.recv(1024).decode()
-        if ack == "ACK":
-            print(f"Server acknowledged: {ack}")
-    except socket.timeout:
-        print("No ACK received, retransmitting...")
-        continue  
-~~~
+    c.send(i.encode())
+
+    ack = c.recv(1024).decode()
+
+    if ack:
+        print("Acknowledgement:", ack)
+    else:
+        break
+
+c.close()
+s.close()
+```
+
+### Client.py
+```py
+import socket
+
+s = socket.socket()
+s.connect(('localhost', 8000))
+
+while True:
+    data = s.recv(1024).decode()
+
+    if not data:
+        break
+
+    if data.lower() == "exit":
+        print("Server disconnected")
+        break
+
+    print("Received data:", data)
+
+    ack = "ACK: Data received"
+    s.send(ack.encode())
+
+s.close()
+```
+
 ## OUTPUT
-![alt text](<client .py.png>)
-![alt text](server.py.png)
+
+<img width="1916" height="1022" alt="Screenshot 2026-11-25 100214" src="https://github.com/user-attachments/assets/3558f9a2-a513-4102-8b30-aff3d91924a0" />
+
 ## RESULT
-Thus, python program to perform stop and wait protocol was successfully execute
+Thus, python program to perform stop and wait protocol was successfully executed.
